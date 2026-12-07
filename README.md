@@ -20,11 +20,13 @@ Global tiers consume only all-stage ratings, so stage rows never add extra votes
 
 `getMayhemOfferRatings` can select a verified stage only when every offered ID has
 a grade in that stage. Otherwise the whole offer uses the all-stage fallback.
-The current OCR capture provides no verified stage, so the live overlay continues
-using all-stage ratings and explains that scope in its localized tooltip. Level,
-card position and owned-augment count are not stage evidence. Automatic stage
-selection and alternate scoring have **not** been enabled. The v5 stage calculation
-currently uses the existing formula for comparison, not a validated new model.
+The Windows overlay can identify the opening selection using three recognized
+augment cards, the Mayhem game clock in the first 15 seconds, and the local
+player at spawn level 3. The overlay fetches the existing v5 champion snapshot
+in the background and uses the opening-stage grades when all three cards have
+fresh, patch-matched coverage. Later selections can be delayed or granted as
+bonuses, so the Windows overlay uses the all-stage fallback for those offers.
+The v5 stage calculation uses the existing scoring formula.
 
 Developer commands:
 
@@ -41,10 +43,8 @@ replace bundled inputs. Single-champion runs write their status under the cache
 instead of overwriting the all-champion health report. Experiment results go to
 `.ingest-cache/mayhem-experiments.json`. The normal polling job also runs the
 experiment report against its new inputs, without changing scoring configuration.
-Rich stage evidence stays in `.ingest-cache/mayhem/context`, outside installer
-resources; bundled snapshots retain all-stage evidence. Publishing and diagnostics
-join the rich snapshot only when champion, patch, poll time and all-stage rows
-match exactly. Offline clients without context data use the all-stage fallback.
+Raw stage evidence stays in the private ingest cache, outside installer resources.
+Offline clients without a context snapshot use the all-stage fallback.
 
 The report compares v4, performance-only, 25% popularity and provider-normalized
 ranking over common same-rarity coverage. The latter requires each provider's own
